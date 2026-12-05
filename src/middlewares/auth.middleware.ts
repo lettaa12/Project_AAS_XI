@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyToken } from '../utils/jwt.js';
+import { AuthUserPayload } from '../types/express.js';
 
 export const authenticateToken = (req: Request, res: Response, next: NextFunction): void => {
     const authHeader = req.headers['authorization'];
@@ -11,7 +12,7 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
     }
 
     try {
-        const decoded = verifyToken(token);
+        const decoded = verifyToken(token) as AuthUserPayload;
         req.user = decoded;
         next();
     } catch (error) {
