@@ -138,10 +138,15 @@ export const checkout = async (req: Request, res: Response): Promise<void> => {
                 items: itemsToInsert,
             },
         });
-    } catch (error) {
+    } catch (error: unknown) {
         await client.query('ROLLBACK');
+        const err = error as { message?: string; code?: string; detail?: string };
         console.error('Error checkout:', error);
-        res.status(500).json({ message: 'Gagal memproses checkout' });
+        res.status(500).json({
+            message: 'Gagal memproses checkout', error: err.message || 'Unknown error',
+            code: err.code,
+            detail: err.detail,
+        });
     } finally {
         client.release();
     }

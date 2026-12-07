@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
+import multer from 'multer';
 import {
     getCategories,
     createCategory,
@@ -19,13 +20,29 @@ import {
 
 const router = Router();
 
+const uploadImageSingle = (req: Request, res: Response, next: NextFunction): void => {
+    upload.single('image')(req, res, (err: unknown) => {
+        if (err) {
+            const message =
+                err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
+                    ? 'Ukuran foto maksimal 2 MB'
+                    : err instanceof Error
+                        ? err.message
+                        : 'Gagal memproses file gambar';
+            res.status(400).json({ message });
+            return;
+        }
+        next();
+    });
+};
+
 // Categories
 router.get('/categories', getCategories);
 router.post(
     '/categories',
     authenticateToken,
     requireAdmin,
-    upload.single('image'),
+    uploadImageSingle,
     validateBody(createCategorySchema),
     createCategory
 );
@@ -37,7 +54,7 @@ router.post(
     '/products',
     authenticateToken,
     requireAdmin,
-    upload.single('image'),
+    uploadImageSingle,
     validateBody(createProductSchema),
     createProduct
 );
@@ -45,7 +62,7 @@ router.put(
     '/products/:id',
     authenticateToken,
     requireAdmin,
-    upload.single('image'),
+    uploadImageSingle,
     validateBody(updateProductSchema),
     updateProduct
 );
